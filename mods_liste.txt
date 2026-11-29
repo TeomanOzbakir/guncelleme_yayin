@@ -28,7 +28,7 @@ puzzleslib-v21.1.66-mc1.21.1+neoforge.jar
 royal-variations-neoforge-1.21.1-2.0.6.jar
 sim_copycats-1.3.2.jar
 spartanfire-1.21.1-2.1.0-port.1.jar
-sunucu_bakim-1.1.1.jar
+sunucu_bakim-1.2.0.jar
 sunucu_piyasa-1.0.21.jar
 sunucu_zindan-0.12.2.jar
 tavern-selling-compat-4.0.3.jar
