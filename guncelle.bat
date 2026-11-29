@@ -138,7 +138,49 @@ try {
     } catch { Write-Host ('(Cift mod kontrolu yapilamadi: ' + $_.Exception.Message + ')') -ForegroundColor DarkGray }
   }
 
-  if ($uzak -le $yerel) { & $ciftTemizle; Write-Host "Guncelsin (surum $yerel). Oyunu acabilirsin." -ForegroundColor Green; return }
+  # Kaynak paketi (2026-11-30): Punchy Moves'un animasyonlari Fluid & Foolish paketinde. Yapimcisi yeniden dagitima izin
+  # vermiyor -> paketin icinde degil; her oyuncuda resmi Modrinth adresinden indirilir, SHA1 dogrulanir ve BIR KEZ acilir
+  # (.punchy_rp isareti; sonra kapatan oyuncuya dokunulmaz). Punchy Moves kurulu degilse hicbir sey yapmaz.
+  $kaynakPaketi = {
+    try {
+      $rpAd = 'FluidFoolish-1.0.1.zip'
+      $rpSha = '45a52f5456bc56686e1587dcc182c3e4601baec8'
+      $rpUrl = 'https://cdn.modrinth.com/data/fQdwNxte/versions/UAp4jRDk/Fluid%20%26%20Foolish%201.0.1.zip'
+      if (@(Get-ChildItem -LiteralPath (Join-Path $kok 'mods') -Filter 'punchy-moves-*.jar' -File).Count -eq 0) { return }
+      $rpKlasor = Join-Path $kok 'resourcepacks'
+      $rpYol = Join-Path $rpKlasor $rpAd
+      if (-not (Test-Path -LiteralPath $rpYol)) {
+        New-Item -ItemType Directory -Force -Path $rpKlasor | Out-Null
+        $rpGecici = Join-Path $tmp $rpAd
+        Invoke-WebRequest -Uri $rpUrl -OutFile $rpGecici -UseBasicParsing
+        if ((Get-FileHash -LiteralPath $rpGecici -Algorithm SHA1).Hash.ToLower() -ne $rpSha) { throw 'indirilen dosya dogrulanamadi' }
+        Copy-Item -LiteralPath $rpGecici -Destination $rpYol
+        Write-Host 'Kaynak paketi indirildi: Fluid & Foolish (Punchy Moves animasyonlari).' -ForegroundColor Green
+      }
+      $rpIsaret = Join-Path $kok '.punchy_rp'
+      $rpOpt = Join-Path $kok 'options.txt'
+      if (-not (Test-Path -LiteralPath $rpIsaret) -and (Test-Path -LiteralPath $rpOpt)) {
+        $rpSat = [IO.File]::ReadAllLines($rpOpt)
+        $rpOk = $false
+        for ($i = 0; $i -lt $rpSat.Length; $i++) {
+          if ($rpSat[$i] -notmatch '^resourcePacks:\[(.*)\]\s*$') { continue }
+          $rpIc = $Matches[1]
+          if (-not $rpIc.Contains($rpAd)) {
+            $rpYeni = '"file/' + $rpAd + '"'
+            $rpSat[$i] = 'resourcePacks:[' + $(if ($rpIc.Trim()) { $rpIc + ',' + $rpYeni } else { $rpYeni }) + ']'
+          }
+          $rpOk = $true
+        }
+        if ($rpOk) {
+          [IO.File]::WriteAllLines($rpOpt, $rpSat, (New-Object Text.UTF8Encoding($false)))
+          Set-Content -LiteralPath $rpIsaret -Value '1'
+          Write-Host 'Kaynak paketi acildi (Ayarlar > Kaynak Paketleri''nden kapatabilirsin).' -ForegroundColor Green
+        }
+      }
+    } catch { Write-Host ('(Kaynak paketi kurulamadi: ' + $_.Exception.Message + ')') -ForegroundColor DarkGray }
+  }
+
+  if ($uzak -le $yerel) { & $ciftTemizle; & $kaynakPaketi; Write-Host "Guncelsin (surum $yerel). Oyunu acabilirsin." -ForegroundColor Green; return }
 
   Write-Host "Yeni surum $uzak indiriliyor (sendeki: $yerel)..."
   Invoke-WebRequest -Uri $PAKET_URL -OutFile "$tmp\paket.zip" -UseBasicParsing
@@ -186,6 +228,7 @@ try {
     }
   }
   & $ciftTemizle
+  & $kaynakPaketi
   Set-Content -LiteralPath $yerelDosya -Value "$uzak"
   Write-Host "Guncelleme tamam! ($adet dosya)" -ForegroundColor Green
   Get-Content -LiteralPath "$ac\degisiklikler.txt" -Encoding UTF8 | ForEach-Object { Write-Host "  $_" }
