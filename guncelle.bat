@@ -87,7 +87,58 @@ try {
   $metin = (Get-Content -LiteralPath "$tmp\surum.txt" -Raw).Trim()
   if ($metin -notmatch '^\d+$') { throw 'Surum bilgisi okunamadi (baglanti calismiyor olabilir).' }
   $uzak = [int]$metin
-  if ($uzak -le $yerel) { Write-Host "Guncelsin (surum $yerel). Oyunu acabilirsin." -ForegroundColor Green; return }
+
+  # Cift modlar (2026-11-29): ayni mod kimligine (mods.toml [[mods]] modId kumesi) sahip birden fazla jar varsa
+  # (eski CurseForge kopyasi + paketteki, ya da eski surum kalmis) paketteki tutulur, digerleri cift_mod_yedek'e tasinir.
+  # Paket listesi (mods_liste.txt) her calismada indirilir; ikisi de paket disindaysa sadece uyari verilir.
+  $ciftTemizle = {
+    try {
+      $paketListe = @{}
+      try {
+        Invoke-WebRequest -Uri "https://raw.githubusercontent.com/$DEPO/$REF/mods_liste.txt" -OutFile "$tmp\mods_liste.txt" -UseBasicParsing
+        Get-Content -LiteralPath "$tmp\mods_liste.txt" -Encoding UTF8 | ForEach-Object { if ($_.Trim()) { $paketListe[$_.Trim().ToLower()] = 1 } }
+      } catch { }
+      Add-Type -AssemblyName System.IO.Compression.FileSystem
+      $grup = @{}
+      foreach ($j in Get-ChildItem -LiteralPath (Join-Path $kok 'mods') -Filter *.jar -File) {
+        $ids = @()
+        try {
+          $z = [IO.Compression.ZipFile]::OpenRead($j.FullName)
+          try {
+            $e = $z.GetEntry('META-INF/neoforge.mods.toml'); if (-not $e) { $e = $z.GetEntry('META-INF/mods.toml') }
+            if ($e) {
+              $sr = New-Object IO.StreamReader($e.Open()); $t = $sr.ReadToEnd(); $sr.Close()
+              $bolum = ''
+              foreach ($sat in ($t -split "`n")) {
+                $s2 = $sat.Trim()
+                if ($s2 -match '^\[\[?\s*([^\]]+?)\s*\]\]?') { $bolum = $Matches[1]; continue }
+                if ($bolum -eq 'mods' -and $s2 -match '^modId\s*=\s*["'']([^"'']+)["'']') { $ids += $Matches[1] }
+              }
+            }
+          } finally { $z.Dispose() }
+        } catch { }
+        if ($ids.Count -eq 0) { continue }
+        $anahtar = (@($ids | Sort-Object -Unique) -join ',')
+        if (-not $grup.ContainsKey($anahtar)) { $grup[$anahtar] = New-Object System.Collections.ArrayList }
+        [void]$grup[$anahtar].Add($j)
+      }
+      $ciftKlasor = Join-Path $kok 'cift_mod_yedek'
+      foreach ($g in $grup.GetEnumerator()) {
+        if ($g.Value.Count -lt 2) { continue }
+        $paketteki = @($g.Value | Where-Object { $paketListe.ContainsKey($_.Name.ToLower()) })
+        if ($paketteki.Count -eq 0) { Write-Host ('  UYARI: ayni mod iki kez var: ' + (($g.Value | ForEach-Object { $_.Name }) -join ' + ') + ' (birini CurseForge''dan kaldir)') -ForegroundColor Yellow; continue }
+        $tut = $paketteki[0]
+        foreach ($f in $g.Value) {
+          if ($f.FullName -eq $tut.FullName) { continue }
+          New-Item -ItemType Directory -Force -Path $ciftKlasor | Out-Null
+          Move-Item -LiteralPath $f.FullName -Destination (Join-Path $ciftKlasor $f.Name) -Force
+          Write-Host "  cift mod kaldirildi: $($f.Name) (kalan: $($tut.Name))" -ForegroundColor Yellow
+        }
+      }
+    } catch { Write-Host ('(Cift mod kontrolu yapilamadi: ' + $_.Exception.Message + ')') -ForegroundColor DarkGray }
+  }
+
+  if ($uzak -le $yerel) { & $ciftTemizle; Write-Host "Guncelsin (surum $yerel). Oyunu acabilirsin." -ForegroundColor Green; return }
 
   Write-Host "Yeni surum $uzak indiriliyor (sendeki: $yerel)..."
   Invoke-WebRequest -Uri $PAKET_URL -OutFile "$tmp\paket.zip" -UseBasicParsing
@@ -134,6 +185,7 @@ try {
       Get-ChildItem -LiteralPath (Join-Path $kok 'mods') -File | Where-Object { $_.Name -like $desen -and -not (Test-Path -LiteralPath (Join-Path "$ac\mods" $_.Name)) } | ForEach-Object { Remove-Item -LiteralPath $_.FullName -Force; Write-Host "  mod silindi: $($_.Name)" }
     }
   }
+  & $ciftTemizle
   Set-Content -LiteralPath $yerelDosya -Value "$uzak"
   Write-Host "Guncelleme tamam! ($adet dosya)" -ForegroundColor Green
   Get-Content -LiteralPath "$ac\degisiklikler.txt" -Encoding UTF8 | ForEach-Object { Write-Host "  $_" }
