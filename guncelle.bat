@@ -138,32 +138,7 @@ try {
     } catch { Write-Host ('(Cift mod kontrolu yapilamadi: ' + $_.Exception.Message + ')') -ForegroundColor DarkGray }
   }
 
-  # Punchy kaldirildi (2026-11-30, performans): v104-107'de indirilen Fluid & Foolish kaynak paketi bir kez temizlenir.
-  # Sadece bizim koydugumuz dosya ve options.txt satirindaki kaydi; .punchy_rp isareti olmayan profile dokunulmaz.
-  $kaynakPaketi = {
-    try {
-      $rpIsaret = Join-Path $kok '.punchy_rp'
-      if (-not (Test-Path -LiteralPath $rpIsaret)) { return }
-      $rpAd = 'FluidFoolish-1.0.1.zip'
-      $rpYol = Join-Path (Join-Path $kok 'resourcepacks') $rpAd
-      if (Test-Path -LiteralPath $rpYol) { Remove-Item -LiteralPath $rpYol -Force }
-      $rpOpt = Join-Path $kok 'options.txt'
-      if (Test-Path -LiteralPath $rpOpt) {
-        $rpSat = [IO.File]::ReadAllLines($rpOpt)
-        for ($i = 0; $i -lt $rpSat.Length; $i++) {
-          if ($rpSat[$i] -notmatch '^(resourcePacks|incompatibleResourcePacks):\[(.*)\]\s*$') { continue }
-          $rpOn = $Matches[1]
-          $rpKalan = @($Matches[2] -split ',' | Where-Object { $_.Trim() -and $_.Trim() -ne ('"file/' + $rpAd + '"') })
-          $rpSat[$i] = $rpOn + ':[' + ($rpKalan -join ',') + ']'
-        }
-        [IO.File]::WriteAllLines($rpOpt, $rpSat, (New-Object Text.UTF8Encoding($false)))
-      }
-      Remove-Item -LiteralPath $rpIsaret -Force
-      Write-Host 'Punchy kaynak paketi kaldirildi.' -ForegroundColor Green
-    } catch { Write-Host ('(Kaynak paketi temizlenemedi: ' + $_.Exception.Message + ')') -ForegroundColor DarkGray }
-  }
-
-  if ($uzak -le $yerel) { & $ciftTemizle; & $kaynakPaketi; Write-Host "Guncelsin (surum $yerel). Oyunu acabilirsin." -ForegroundColor Green; return }
+  if ($uzak -le $yerel) { & $ciftTemizle; Write-Host "Guncelsin (surum $yerel). Oyunu acabilirsin." -ForegroundColor Green; return }
 
   Write-Host "Yeni surum $uzak indiriliyor (sendeki: $yerel)..."
   Invoke-WebRequest -Uri $PAKET_URL -OutFile "$tmp\paket.zip" -UseBasicParsing
@@ -211,7 +186,6 @@ try {
     }
   }
   & $ciftTemizle
-  & $kaynakPaketi
   Set-Content -LiteralPath $yerelDosya -Value "$uzak"
   Write-Host "Guncelleme tamam! ($adet dosya)" -ForegroundColor Green
   Get-Content -LiteralPath "$ac\degisiklikler.txt" -Encoding UTF8 | ForEach-Object { Write-Host "  $_" }
