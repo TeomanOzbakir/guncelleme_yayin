@@ -1,4 +1,4 @@
-# Silah Uretim Modpack - Oyuncu Guncellemeleri
+# Create: Blood, Sweat & Oil - Oyuncu Guncellemeleri
 
 Bu depo modpack'in oyuncu tarafi guncellemelerini tasir.
 
