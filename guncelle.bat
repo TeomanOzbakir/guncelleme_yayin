@@ -126,6 +126,8 @@ try {
       foreach ($g in $grup.GetEnumerator()) {
         if ($g.Value.Count -lt 2) { continue }
         $paketteki = @($g.Value | Where-Object { $paketListe.ContainsKey($_.Name.ToLower()) })
+        # 2026-12-02: bizim modlarimiz (sunucu_*) icin liste indirilemezse en yeni surum tutulur
+        if ($paketteki.Count -eq 0 -and $g.Key -like 'sunucu_*') { $paketteki = @($g.Value | Sort-Object { try { [version]($_.BaseName -replace '^.*-', '') } catch { [version]'0.0' } } -Descending | Select-Object -First 1) }
         if ($paketteki.Count -eq 0) { Write-Host ('  UYARI: ayni mod iki kez var: ' + (($g.Value | ForEach-Object { $_.Name }) -join ' + ') + ' (birini CurseForge''dan kaldir)') -ForegroundColor Yellow; continue }
         $tut = $paketteki[0]
         foreach ($f in $g.Value) {
@@ -138,7 +140,29 @@ try {
     } catch { Write-Host ('(Cift mod kontrolu yapilamadi: ' + $_.Exception.Message + ')') -ForegroundColor DarkGray }
   }
 
-  if ($uzak -le $yerel) { & $ciftTemizle; Write-Host "Guncelsin (surum $yerel). Oyunu acabilirsin." -ForegroundColor Green; return }
+  # 2026-12-02 (kullanici: eski modlarimiz bazi oyuncularda kaliyordu): paket listesinde olmayan sunucu_bakim/piyasa/zindan jar'lari
+  $eskiBizim = {
+    try {
+      if (-not (Test-Path -LiteralPath "$tmp\mods_liste.txt")) { return }
+      $pl = @{}; Get-Content -LiteralPath "$tmp\mods_liste.txt" -Encoding UTF8 | ForEach-Object { if ($_.Trim()) { $pl[$_.Trim().ToLower()] = 1 } }
+      if (-not ($pl.Keys | Where-Object { $_ -like 'sunucu_*' })) { return }
+      foreach ($f in Get-ChildItem -LiteralPath (Join-Path $kok 'mods') -File | Where-Object { $_.Name -match '^sunucu_(bakim|piyasa|zindan)-.*\.jar' -and -not $pl.ContainsKey($_.Name.ToLower()) }) {
+        $aile = ($f.Name -replace '-[^-]*$', '').ToLower()
+        $guncel = @($pl.Keys | Where-Object { $_ -like ($aile + '-*.jar') })
+        if (-not ($guncel | Where-Object { Test-Path -LiteralPath (Join-Path (Join-Path $kok 'mods') $_) })) {
+          Remove-Item -LiteralPath $yerelDosya -Force -ErrorAction SilentlyContinue   # yenisi eksik: bir sonraki calismada tam guncelleme
+          Write-Host "  UYARI: $($f.Name) eski, yenisi yok. Guncelleyiciyi bir kez daha calistir." -ForegroundColor Yellow
+          $script:yarim = $true
+          continue
+        }
+        $hedef = Join-Path $kok 'cift_mod_yedek'; New-Item -ItemType Directory -Force -Path $hedef | Out-Null
+        Move-Item -LiteralPath $f.FullName -Destination (Join-Path $hedef $f.Name) -Force
+        Write-Host "  eski mod kaldirildi: $($f.Name)" -ForegroundColor Yellow
+      }
+    } catch { Write-Host ('(Eski mod temizligi yapilamadi: ' + $_.Exception.Message + ')') -ForegroundColor DarkGray }
+  }
+  $script:yarim = $false
+  if ($uzak -le $yerel) { & $ciftTemizle; & $eskiBizim; if ($script:yarim) { Write-Host 'Eksik dosya var: guncelleyiciyi bir kez daha calistir, oyunu sonra ac.' -ForegroundColor Yellow } else { Write-Host "Guncelsin (surum $yerel). Oyunu acabilirsin." -ForegroundColor Green }; return }
 
   Write-Host "Yeni surum $uzak indiriliyor (sendeki: $yerel)..."
   Invoke-WebRequest -Uri $PAKET_URL -OutFile "$tmp\paket.zip" -UseBasicParsing
@@ -186,6 +210,7 @@ try {
     }
   }
   & $ciftTemizle
+  & $eskiBizim
   Set-Content -LiteralPath $yerelDosya -Value "$uzak"
   Write-Host "Guncelleme tamam! ($adet dosya)" -ForegroundColor Green
   Get-Content -LiteralPath "$ac\degisiklikler.txt" -Encoding UTF8 | ForEach-Object { Write-Host "  $_" }
