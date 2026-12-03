@@ -8,7 +8,6 @@ createmetallurgy-1.0.3-1.21.1.jar
 createwingsplus-1.4.5.jar
 create_flight_control-neoforge-0.8.5.jar
 create_radar-5.1.1-1.21.1.jar
-create_the_air_wars-5.00.jar
 CutThrough-v21.1.0-1.21.1-NeoForge.jar
 DiagonalFences-v21.1.1-1.21.1-NeoForge.jar
 DiagonalWalls-v21.1.2-1.21.1-NeoForge.jar
