@@ -161,8 +161,42 @@ try {
       }
     } catch { Write-Host ('(Eski mod temizligi yapilamadi: ' + $_.Exception.Message + ')') -ForegroundColor DarkGray }
   }
+  # 2026-12-07 (v133): buyuk mod guncellemeleri zip'e sigmiyor (GitHub 100 MB siniri). Liste (mods_indir.txt) her calismada
+  # depodan okunur, jar'lar Modrinth'ten indirilir ve SHA1 ile dogrulanir. Satir: eski1.jar,eski2.jar|yeni.jar|url|sha1.
+  # Sadece eskisi (ya da yenisi) olan oyuncuda calisir; yenisi indirilip dogrulanmadan eskisi silinmez. Indirme bozulursa
+  # hata verir (surum yazilmaz), bir sonraki calismada tekrar dener. Her calismada da bakildigi icin eski guncelleyiciyle
+  # surumu almis oyuncu bir sonraki calistirmada eksiklerini alir.
+  $modIndir = {
+    $liste = Join-Path $tmp 'mods_indir.txt'
+    try { Invoke-WebRequest -Uri "https://raw.githubusercontent.com/$DEPO/$REF/mods_indir.txt" -OutFile $liste -UseBasicParsing } catch { return }
+    $modsK = Join-Path $kok 'mods'
+    $eskiIlerleme = $ProgressPreference; $ProgressPreference = 'SilentlyContinue'
+    try {
+      foreach ($sat in (Get-Content -LiteralPath $liste -Encoding UTF8)) {
+        $parca = $sat.Trim() -split '\|'
+        if ($parca.Count -lt 4) { continue }
+        $eskiler = @($parca[0] -split ',' | ForEach-Object { $_.Trim() } | Where-Object { $_ })
+        $yeniAd = $parca[1].Trim(); $url = $parca[2].Trim(); $sha = $parca[3].Trim().ToLower()
+        if ($url -notlike 'https://cdn.modrinth.com/*') { continue }
+        $yeniYol = Join-Path $modsK $yeniAd
+        $varEski = @($eskiler | Where-Object { $_ -ne $yeniAd -and (Test-Path -LiteralPath (Join-Path $modsK $_)) })
+        $yeniVar = Test-Path -LiteralPath $yeniYol
+        if (-not $yeniVar -and $varEski.Count -eq 0) { continue }
+        if (-not $yeniVar -or (Get-FileHash -LiteralPath $yeniYol -Algorithm SHA1).Hash.ToLower() -ne $sha) {
+          Write-Host "  indiriliyor: $yeniAd"
+          $inen = Join-Path $tmp $yeniAd
+          Invoke-WebRequest -Uri $url -OutFile $inen -UseBasicParsing
+          if ((Get-FileHash -LiteralPath $inen -Algorithm SHA1).Hash.ToLower() -ne $sha) { throw "$yeniAd indirildi ama dosya bozuk (SHA1 uymuyor). Guncelleyiciyi tekrar calistir." }
+          Move-Item -LiteralPath $inen -Destination $yeniYol -Force
+          $script:indirilen++
+        }
+        foreach ($ea in $varEski) { Remove-Item -LiteralPath (Join-Path $modsK $ea) -Force; Write-Host "  eski surum silindi: $ea" }
+      }
+    } finally { $ProgressPreference = $eskiIlerleme }
+  }
+  $script:indirilen = 0
   $script:yarim = $false
-  if ($uzak -le $yerel) { & $ciftTemizle; & $eskiBizim; if ($script:yarim) { Write-Host 'Eksik dosya var: guncelleyiciyi bir kez daha calistir, oyunu sonra ac.' -ForegroundColor Yellow } else { Write-Host "Guncelsin (surum $yerel). Oyunu acabilirsin." -ForegroundColor Green }; return }
+  if ($uzak -le $yerel) { & $modIndir; & $ciftTemizle; & $eskiBizim; if ($script:yarim) { Write-Host 'Eksik dosya var: guncelleyiciyi bir kez daha calistir, oyunu sonra ac.' -ForegroundColor Yellow } else { Write-Host "Guncelsin (surum $yerel). Oyunu acabilirsin." -ForegroundColor Green }; return }
 
   Write-Host "Yeni surum $uzak indiriliyor (sendeki: $yerel)..."
   Invoke-WebRequest -Uri $PAKET_URL -OutFile "$tmp\paket.zip" -UseBasicParsing
@@ -202,6 +236,7 @@ try {
       $adet++
     }
   }
+  & $modIndir
   # Kaldirilan modlar
   if (Test-Path -LiteralPath "$ac\mods_sil.txt") {
     Get-Content -LiteralPath "$ac\mods_sil.txt" -Encoding UTF8 | Where-Object { $_.Trim() } | ForEach-Object {
