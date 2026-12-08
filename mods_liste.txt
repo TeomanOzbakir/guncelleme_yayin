@@ -67,4 +67,4 @@ reliable_remover-3.10.0+1.21.1-neoforge.jar
 smart_bounds-1.1.0.jar
 spartan_weaponry_unofficial-1.2.4-1.21.1.jar
 supermartijn642corelib-1.1.27-neoforge-mc1.21.jar
-tacz-neoforge-1.21.1-1.2.0-hotfix2.jar
+tacz-neoforge-1.21.1-1.2.0-hotfix.jar
