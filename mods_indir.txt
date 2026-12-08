@@ -3,7 +3,7 @@ buddycards-1.21.1-5.2.1.jar|buddycards-1.21.1-5.2.2.jar|https://cdn.modrinth.com
 burnt-1.10.5.3-neoforge-1.21.1.jar|burnt-1.10.5.4-neoforge-1.21.1.jar|https://cdn.modrinth.com/data/tsc9D2wh/versions/U7V8JxTt/burnt-1.10.5.4-neoforge-1.21.1.jar|864f8ec36b6506526113d1b54bed272d6a11ee5a
 colorwheel-neoforge-1.3.2-mc1.21.1.jar|colorwheel-neoforge-1.3.3+mc1.21.1.jar|https://cdn.modrinth.com/data/BzHgFoGz/versions/jDPIQMH7/colorwheel-neoforge-1.3.3%2Bmc1.21.1.jar|e23a8b2ca78420b438d48a945c9e9e5ae4351f65
 Controlling-neoforge-1.21.1-19.0.5.jar|Controlling-neoforge-1.21.1-19.0.7.jar|https://cdn.modrinth.com/data/xv94TkTM/versions/oxEkNE0l/Controlling-neoforge-1.21.1-19.0.7.jar|64b06920d5af018ae39f95fb32543e25f620e093
-cozycafe-2.4-1.21.1.jar|cozycafe-2.10-1.21.1.jar|https://cdn.modrinth.com/data/iwLuXny2/versions/jHhdQTmZ/cozycafe-2.10-1.21.1.jar|0330bb104059515de4ddfa31e2277553fc5042c9
+cozycafe-2.10-1.21.1.jar|cozycafe-2.4-1.21.1.jar|https://cdn.modrinth.com/data/iwLuXny2/versions/emCh6OZw/cozycafe-2.4-1.21.1.jar|195073a059c5139e45ee0f5551085c6dfb927dc9
 create-aeronautics-bundled-1.21.1-1.3.2.jar|create-aeronautics-bundled-1.21.1-1.3.3.jar|https://cdn.modrinth.com/data/oWaK0Q19/versions/demX2roU/create-aeronautics-bundled-1.21.1-1.3.3.jar|fc2757dad6ac888fc7624865d8ad2d2e02fad8f3
 Create-Encased-1.21.1-1.10.1.jar|Create Encased-1.21.1-1.10.1-fix1.jar|https://cdn.modrinth.com/data/hSSqdyU1/versions/tFR79nyG/Create%20Encased-1.21.1-1.10.1-fix1.jar|2499c4fb1c18638206f230d55b7c8335e621ee78
 curios-neoforge-9.5.1+1.21.1.jar|curios-neoforge-9.6.1+1.21.1.jar|https://cdn.modrinth.com/data/vvuO3ImH/versions/8lywiRts/curios-neoforge-9.6.1%2B1.21.1.jar|0655348ff267e114dff016332ea7ed4527b43284
