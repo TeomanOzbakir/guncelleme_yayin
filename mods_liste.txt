@@ -35,8 +35,8 @@ sereneslicecompat-0.4.3.jar
 sim_copycats-1.3.2.jar
 sliceanddice-4.3.4-neoforge.jar
 spartanfire-1.21.1-2.1.0-port.1.jar
-sunucu_ada-0.11.0.jar
-sunucu_bakim-1.7.1.jar
+sunucu_ada-0.12.0.jar
+sunucu_bakim-1.8.0.jar
 sunucu_piyasa-1.0.32.jar
 sunucu_zindan-0.21.0.jar
 tavern-selling-compat-4.0.3.jar
