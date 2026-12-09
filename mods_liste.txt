@@ -38,7 +38,7 @@ spartanfire-1.21.1-2.1.0-port.1.jar
 sunucu_ada-0.11.0.jar
 sunucu_bakim-1.7.1.jar
 sunucu_piyasa-1.0.32.jar
-sunucu_zindan-0.20.7.jar
+sunucu_zindan-0.21.0.jar
 tavern-selling-compat-4.0.3.jar
 ToastControl-1.21.1-9.0.1.jar
 trimeffects-neoforge-mc1.21-2.1.1.jar
