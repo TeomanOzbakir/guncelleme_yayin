@@ -22,4 +22,3 @@ reliable_remover-3.9.3-1.21.1-neoforge.jar|reliable_remover-3.10.0+1.21.1-neofor
 smart_bounds-1.0.0.jar|smart_bounds-1.1.0.jar|https://cdn.modrinth.com/data/kSok4DxT/versions/7hxjQATG/smart_bounds-1.1.0.jar|315a85b3996c9bff38ae974ff79164b3f60d0881
 spartan_weaponry_unofficial-1.2.3-1.21.1.jar|spartan_weaponry_unofficial-1.2.4-1.21.1.jar|https://cdn.modrinth.com/data/w8V2GMiK/versions/oAeYGjm9/spartan_weaponry_unofficial-1.2.4-1.21.1.jar|15d546bd8446306d89c45a7e25a8cf88a12aeac9
 supermartijn642corelib-1.1.26a-neoforge-mc1.21.jar|supermartijn642corelib-1.1.27-neoforge-mc1.21.jar|https://cdn.modrinth.com/data/rOUBggPv/versions/wKQxWsDV/supermartijn642corelib-1.1.27-neoforge-mc1.21.jar|4fac9472cbc61d8999591198030b747127934ef5
-tacz-neoforge-1.21.1-1.2.0-hotfix2.jar|tacz-neoforge-1.21.1-1.2.0-hotfix.jar|https://cdn.modrinth.com/data/SzzJttH8/versions/tJiZL0He/tacz-neoforge-1.21.1-1.2.0-hotfix.jar|760cfbbd52783213567d4d7b167caafd1654854b
