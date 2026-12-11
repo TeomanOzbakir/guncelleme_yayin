@@ -4,7 +4,7 @@ BestInPack-neoforge-1.21-1.21.1-0.9.6.jar
 bots_lib-4.1.1-1.21.1.jar
 bountiful-neoforge-8.0.0-beta.2.jar
 buildinggadgets2-21.1.1.jar
-cbso-1.0.0.jar
+cbso-1.0.1.jar
 chesscraft-1.0.0.jar
 cosmeticarmorreworked-1.21.1-v1-neoforge.jar
 cosmeticcorpsecompat-1.21.1-NeoForge-4.0.1.jar
