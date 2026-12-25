@@ -33,6 +33,12 @@ try {
     throw 'Bu dosyayi CurseForge profil klasorune koy (icinde mods ve config olan klasor). CurseForge: profil > sag tik > Open Folder.'
   }
   if ($DEPO -like 'BURAYA*') { throw 'Indirme baglantilari henuz ayarlanmamis.' }
+  # 2026-12-25: ana menudeki "Guncelle" dugmesi bu dosyayi acip oyunu kapatir; oyunun surec numarasi CBSO_OYUNDAN'da gelir.
+  $oyundan = "$env:CBSO_OYUNDAN" -match '^\d+$'
+  if ($oyundan) {
+    Write-Host 'Oyunun kapanmasi bekleniyor...'
+    try { Wait-Process -Id ([int]$env:CBSO_OYUNDAN) -Timeout 120 -ErrorAction Stop } catch { }
+  }
   $acik = @()
   try { $acik = @(Get-CimInstance Win32_Process -Filter "Name='javaw.exe' OR Name='java.exe'" | Where-Object { $_.CommandLine -and $_.CommandLine.Contains($kok) }) } catch { }
   if ($acik.Count -gt 0) {
@@ -54,7 +60,9 @@ try {
           $yeniArg = ($deger + ' -XX:+UseZGC -XX:+ZGenerational').Trim()
           $ham = $ham.Substring(0, $m.Index) + '"javaArgsOverride":"' + $yeniArg + '"' + $ham.Substring($m.Index + $m.Length)
           [IO.File]::WriteAllText($inst, $ham, (New-Object Text.UTF8Encoding($false)))
-          Write-Host 'Java ayari: ZGC acildi (cokmeleri azaltir). CurseForge aciksa kapatip ac.' -ForegroundColor Green
+          # 2026-12-25: CurseForge acikken yazilan ayarin ustune kendi kopyasini yaziyor, ayar kayboluyor (her calismada yeniden denenir)
+          if (@(Get-Process -Name 'CurseForge' -ErrorAction SilentlyContinue).Count -gt 0) { Write-Host '(Java ayari ZGC cokmeleri azaltir, ama CurseForge acikken kalici olmuyor. Bir ara CurseForge tamamen kapaliyken bu dosyayi bir kez calistir.)' -ForegroundColor DarkGray }
+          else { Write-Host 'Java ayari: ZGC acildi (cokmeleri azaltir).' -ForegroundColor Green }
         }
       }
     }
@@ -249,6 +257,7 @@ try {
   Set-Content -LiteralPath $yerelDosya -Value "$uzak"
   Write-Host "Guncelleme tamam! ($adet dosya)" -ForegroundColor Green
   Get-Content -LiteralPath "$ac\degisiklikler.txt" -Encoding UTF8 | ForEach-Object { Write-Host "  $_" }
+  Write-Host "Simdi oyunu CurseForge'dan yeniden acabilirsin." -ForegroundColor Green
   # Guncelleyicinin kendisi: paketteki yeni guncelle.bat eskisinin yerine gecer.
   # (Ilk 8 satir hep ayni kalmali: cmd dosyayi kaldigi yerden okumaya devam eder.)
   $yeniBat = "$ac\guncelle.bat"
