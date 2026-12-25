@@ -1,22 +1,17 @@
-# Create: Blood, Sweat & Oil - Oyuncu Guncellemeleri
+# Create: Blood, Sweat & Oil
 
-Bu depo modpack'in oyuncu tarafi guncellemelerini tasir.
+## Kurulum
+1. [CBSO_kurulum.zip](https://github.com/TeomanOzbakir/guncelleme_yayin/raw/main/CBSO_kurulum.zip) dosyasını indir (açma, zip olarak kalsın).
+2. CurseForge → Minecraft → **Create Custom Profile** → **Import** → zip'i seç.
+3. İndirme bitince **Play**'e bas.
 
-## Arkadaslar icin kurulum (bir kere)
-1. `guncelle.bat` dosyasini indir.
-2. CurseForge'da profile sag tikla -> **Open Folder** -> dosyayi bu klasore koy.
+## Güncelleme
+Yeni sürüm çıkınca oyunun ana menüsünde uyarı çıkar: **Güncelle**'ye bas, bitince oyunu CurseForge'dan yeniden aç.
+Kendi ayarlarına (tuşlar, görüş mesafesi, harita, dünyalar) dokunmaz; her güncellemeden önce yedek alır.
 
-## Temiz kurulum (yeni oyuncu ya da sorun cikarsa)
-1. `CBSO_kurulum.zip` dosyasini indir (acma, zip olarak kalsin).
-2. CurseForge -> Minecraft -> **Create Custom Profile** yanindaki **Import** -> zip'i sec.
-3. Eski CBSO profilin varsa onu kullanma (istersen sil); yeni profili ac.
-4. Yeni profile sag tikla -> **Open Folder** -> icindeki `guncelle.bat`'i bir kez calistir, sonra oyunu ac.
+Uyarı çıkmıyorsa: profile sağ tıkla → **Open Folder** → `guncelle.bat`'a çift tıkla.
 
-## Her oynamadan once
-`guncelle.bat`'a cift tikla. "Guncelsin" diyorsa oyunu ac; yeni surum varsa kendisi indirir.
-Kendi ayarlarina (tuslar, gorus mesafesi, harita, dunyalar) dokunmaz; her guncellemeden once yedek alir.
-
-## Icerik
-- `surum.txt`: son surum numarasi
+## İçerik
+- `CBSO_kurulum.zip`: CurseForge'a içe aktarılan kurulum, her sürümde yenilenir
 - `guncelleme.zip`: kubejs, config ve gerekli jar'lar
-- `CBSO_kurulum.zip`: CurseForge'a ice aktarilan temiz kurulum (su an surum 131)
+- `surum.txt`: son sürüm numarası
