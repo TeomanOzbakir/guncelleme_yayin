@@ -4,7 +4,7 @@ BestInPack-neoforge-1.21-1.21.1-0.9.6.jar
 bots_lib-4.1.1-1.21.1.jar
 bountiful-neoforge-8.0.0-beta.2.jar
 buildinggadgets2-21.1.1.jar
-cbso-1.0.45.jar
+cbso-1.0.46.jar
 chesscraft-1.0.0.jar
 cosmeticarmorreworked-1.21.1-v1-neoforge.jar
 cosmeticcorpsecompat-1.21.1-NeoForge-4.0.1.jar
@@ -13,6 +13,7 @@ createmetallurgy-1.0.3-1.21.1.jar
 createwingsplus-1.4.5.jar
 create_flight_control-neoforge-0.8.5.jar
 create_radar-5.1.3-1.21.1.jar
+create_tweaked_controllers-1.21.1-1.2.7.jar
 CutThrough-v21.1.0-1.21.1-NeoForge.jar
 dew_drop_watering_cans-1.0.2-1.21.1.jar
 DiagonalFences-v21.1.1-1.21.1-NeoForge.jar
